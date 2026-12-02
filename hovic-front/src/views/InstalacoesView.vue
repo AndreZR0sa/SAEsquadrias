@@ -528,7 +528,7 @@ onMounted(carregarInstalacoes);
 }
 
 @media (max-width: 1150px) {
-  .field-layout {
+  .field-layout { 
     grid-template-columns: 1fr;
   }
 }

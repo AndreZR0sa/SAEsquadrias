@@ -254,7 +254,7 @@ async function salvarOrcamento() {
       empreendimento: '',
       projeto: '',
       valorTotal: 0,
-      status: 'Em análise'
+      status: 'Em análise'    
     });
     await carregarOrcamentos();
   } catch (err) {

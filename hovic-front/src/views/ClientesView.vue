@@ -181,9 +181,9 @@ async function salvarCliente() {
       nome: '',
       documento: '',
       email: '',
-      telefone: '',
+      telefone: '', 
       segmento: 'Construtora'
-    });
+    }); 
     await carregarClientes();
   } catch (err) {
     alert(err.response?.data?.mensagem || 'Erro ao cadastrar cliente.');

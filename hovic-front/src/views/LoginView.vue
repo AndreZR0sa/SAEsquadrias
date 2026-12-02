@@ -442,7 +442,7 @@ async function handleLogin() {
     border-bottom: 2px solid #59CED8;
   }
 
-  .login-area {
+  .login-area { 
     width: 100%;
     flex: 1;
     padding: 35px 20px;

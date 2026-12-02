@@ -251,7 +251,7 @@ async function salvarPedido() {
       projeto: '',
       prazoEntrega: '',
       etapaFabril: 'Corte CNC',
-      status: 'No prazo'
+      status: 'No prazo'   
     });
     await carregarPedidos();
   } catch (err) {

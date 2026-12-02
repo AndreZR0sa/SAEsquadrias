@@ -153,7 +153,7 @@ const funcionariosFiltrados = computed(() => {
 
     const bateCargo = !filtroCargo.value || f.cargo === filtroCargo.value;
     return bateBusca && bateCargo;
-  });
+  }); 
 });
 
 async function carregarFuncionarios() {

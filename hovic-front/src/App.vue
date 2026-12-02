@@ -7,6 +7,6 @@ import router from './router/index.js';
 <template>
   <router-view />
 </template>
-
+ 
 <style scoped>
 </style>

@@ -151,7 +151,7 @@ async function carregarDados() {
     }
   } finally {
     loading.value = false;
-  }
+  } 
 }
 
 onMounted(carregarDados);
