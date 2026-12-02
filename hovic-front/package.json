@@ -11,7 +11,11 @@
   "dependencies": {
     "axios": "^1.21.1",
     "vue": "^3.5.42",
+<<<<<<< HEAD
     "vue-router": "^5.6.1"
+=======
+    "vue-router": "^4.6.5"
+>>>>>>> ec61bbc1df7f9bbb11809922a7f64202983df253
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.8",
