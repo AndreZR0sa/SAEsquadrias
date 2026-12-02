@@ -27,7 +27,7 @@
         </div>
 
         <form class="login-form" @submit.prevent="handleLogin">
-          <!-- E-mail / Usuário -->
+          <!-- Usuário -->
           <div class="input-group">
             <svg viewBox="0 0 24 24" fill="none">
               <path
@@ -40,11 +40,11 @@
             </svg>
 
             <input
-              v-model.trim="form.email"
-              type="email"
+              v-model.trim="form.usuario"
+              type="text"
               id="usuario"
               name="usuario"
-              placeholder="E-mail corporativo"
+              placeholder="Usuário"
               required
             />
           </div>
@@ -151,7 +151,7 @@ import api from '../services/api';
 const router = useRouter();
 
 const form = reactive({
-  email: '',
+  usuario: '',
   senha: ''
 });
 
@@ -166,35 +166,43 @@ async function handleLogin() {
   loading.value = true;
 
   try {
-    // Chama POST /api/Auth/login enviando LoginDto { Email, Senha }
+    // A API recebe LoginDto { Usuario, Senha }.
     const { data } = await api.post('/Auth/login', {
-      email: form.email,
+      usuario: form.usuario,
       senha: form.senha
     });
 
     // Suporta retorno { token, usuario } ou { token, nome, cargo }
-    const token = data.token || data.accessToken;
+    const token = data.token || data.Token || data.accessToken;
     if (!token) {
       throw new Error('Token não retornado pela API.');
     }
 
     localStorage.setItem('hovic_token', token);
+    const perfil = data.perfil || data.Perfil || '';
+    const cargosConhecidos = ['Montante', 'Administrativo', 'Vendedor'];
+    const cargoRetornado = data.cargo || data.Cargo || '';
+    const cargo = cargoRetornado || (cargosConhecidos.includes(perfil) ? perfil : '');
+
     localStorage.setItem(
       'hovic_user',
-      JSON.stringify(
-        data.usuario || {
-          nome: data.nome || form.email.split('@')[0],
-          cargo: data.cargo || 'Operações'
-        }
-      )
+      JSON.stringify({
+        nome: data.nome || data.Nome || form.usuario,
+        perfil,
+        cargo,
+        equipe: data.equipe || data.Equipe || '',
+        funcionarioId: data.funcionarioId || data.FuncionarioId || null,
+        usuario: data.usuario || data.Usuario || form.usuario
+      })
     );
 
     router.push('/dashboard');
   } catch (err) {
     errorMessage.value =
+      (typeof err.response?.data === 'string' ? err.response.data : null) ||
       err.response?.data?.mensagem ||
       err.response?.data?.message ||
-      'Credenciais inválidas ou servidor indisponível.';
+      'Usuário ou senha inválidos, ou servidor indisponível.';
   } finally {
     loading.value = false;
   }
