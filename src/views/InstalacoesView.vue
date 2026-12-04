@@ -2,7 +2,7 @@
   <section class="content">
     <div class="page-header-row">
       <div class="page-heading"><span class="breadcrumb">INSTALAÇÕES & CAMPO</span><h1>Instalações & Campo</h1><p>Agende serviços por obra, aloque equipes e atualize a execução em campo.</p></div>
-      <div class="header-actions"><button class="btn-export" @click="abrirModalEquipe">+ Nova Equipe</button><button class="btn-primary" @click="abrirModalInstalacao">+ Nova Instalação</button></div>
+      <div class="header-actions"><button class="btn-export" type="button" @click="gerarDocumento">⇩ Gerar documento</button><button class="btn-export" @click="abrirModalEquipe">+ Nova Equipe</button><button class="btn-primary" @click="abrirModalInstalacao">+ Nova Instalação</button></div>
     </div>
 
     <div class="kpi-grid-4">
@@ -49,6 +49,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue';
 import api, { mensagemErro } from '../services/api';
+import { abrirDocumento } from '../services/documentos';
 
 const instalacoes = ref([]); const obras = ref([]); const equipes = ref([]); const funcionarios = ref([]);
 const loading = ref(false); const salvando = ref(false); const modalInstalacao = ref(false); const modalEquipe = ref(false); const busca = ref(''); const filtroStatus = ref(''); const erro = ref('');
@@ -68,6 +69,61 @@ function diaNumero(date) { if (!date) return '--'; const d = new Date(date); ret
 function formatarHora(time) { return String(time || '').slice(0, 5) || '--:--'; }
 function statusLabel(status) { return ({ Agendada: 'Agendada', EmAndamento: 'Em andamento', Concluida: 'Concluída', Cancelada: 'Cancelada' })[status] || status; }
 function statusClass(status) { if (status === 'Concluida') return 'done'; if (status === 'Cancelada') return 'late'; if (status === 'Agendada') return 'wait'; return ''; }
+function formatarDataDocumento(valor) {
+  if (!valor) return '—';
+  const texto = String(valor);
+  const partes = texto.slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (partes) return `${partes[3]}/${partes[2]}/${partes[1]}`;
+  const data = new Date(valor);
+  return Number.isNaN(data.getTime()) ? '—' : data.toLocaleDateString('pt-BR');
+}
+function contarStatusFiltradas(status) {
+  return instalacoesFiltradas.value.filter((inst) => inst.status === status).length;
+}
+function gerarDocumento() {
+  const linhasInstalacoes = instalacoesFiltradas.value.map((inst) => [
+    `#${inst.id}`,
+    formatarDataDocumento(inst.dataInstalacao),
+    `${formatarHora(inst.horaInicio)}–${formatarHora(inst.horaFim)}`,
+    inst.nomeObra || '—',
+    inst.nomeCliente || '—',
+    inst.regiao || '—',
+    inst.nomeEquipe || '—',
+    (inst.integrantes || []).join(', ') || 'Sem integrantes',
+    statusLabel(inst.status),
+    inst.observacao || '—'
+  ]);
+  const linhasEquipes = equipes.value.map((equipe) => [
+    `#${equipe.id}`,
+    equipe.nome,
+    (equipe.integrantes || []).join(', ') || 'Sem integrantes',
+    equipe.status || '—'
+  ]);
+
+  abrirDocumento({
+    titulo: 'Instalações e Campo',
+    subtitulo: `Programação de instalações, equipes e execução em campo. Lista de instalações conforme busca e status selecionados: ${busca.value || 'sem busca'} · ${filtroStatus.value ? statusLabel(filtroStatus.value) : 'todos os status'}.`,
+    indicadores: [
+      { rotulo: 'Instalações exibidas', valor: instalacoesFiltradas.value.length },
+      { rotulo: 'Em andamento', valor: contarStatusFiltradas('EmAndamento') },
+      { rotulo: 'Agendadas', valor: contarStatusFiltradas('Agendada') },
+      { rotulo: 'Concluídas', valor: contarStatusFiltradas('Concluida') },
+      { rotulo: 'Equipes cadastradas', valor: equipes.value.length }
+    ],
+    secoes: [
+      {
+        titulo: 'Programação de instalações',
+        colunas: ['Identificação', 'Data', 'Horário', 'Obra', 'Cliente', 'Região', 'Equipe', 'Integrantes', 'Status', 'Observação'],
+        linhas: linhasInstalacoes
+      },
+      {
+        titulo: 'Equipes de instalação',
+        colunas: ['Identificação', 'Equipe', 'Integrantes', 'Status'],
+        linhas: linhasEquipes
+      }
+    ]
+  });
+}
 async function carregarDados() {
   loading.value = true; erro.value = '';
   try {

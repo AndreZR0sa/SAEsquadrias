@@ -12,23 +12,13 @@
       <div class="nav-caption">OPERAÇÕES ESTRUTURAIS</div>
 
       <nav>
-        <router-link to="/dashboard" class="nav-link">
-          <i>📊</i> Dashboard Geral
-        </router-link>
-        <router-link to="/pecas" class="nav-link">
-          <i>📦</i> Peças da Obra
-        </router-link>
-        <router-link to="/prazos" class="nav-link">
-          <i>⚙️</i> Controle de Prazos & Fábrica
-        </router-link>
-        <router-link to="/instalacoes" class="nav-link">
-          <i>📍</i> Instalações & Campo
-        </router-link>
-        <router-link to="/clientes" class="nav-link">
-          <i>👥</i> Clientes
-        </router-link>
-        <router-link to="/funcionarios" class="nav-link">
-          <i>🪪</i> Funcionários
+        <router-link
+          v-for="item in menuPermitido"
+          :key="item.path"
+          :to="item.path"
+          class="nav-link"
+        >
+          <i>{{ item.icone }}</i> {{ item.titulo }}
         </router-link>
       </nav>
 
@@ -36,7 +26,7 @@
         <span class="avatar">{{ userInitials }}</span>
         <div class="user-info">
           <b>{{ currentUser.nome || 'Usuário S.A.' }}</b>
-          <small>{{ currentUser.cargo || 'Operações' }}</small>
+          <small>{{ resumoCargoEquipe }}</small>
         </div>
         <button class="logout-btn" title="Sair do sistema" @click="handleLogout">
           →
@@ -49,9 +39,7 @@
         <span>SISTEMA INTEGRADO DE ENGENHARIA & PRODUÇÃO</span>
 
         <div class="top-actions">
-          <button class="notif-btn" aria-label="Notificações" title="Notificações">
-            🔔<span class="notif-dot"></span>
-          </button>
+          <span class="top-user-role">{{ perfilExibicao }}</span>
           <span class="avatar">{{ userInitials }}</span>
         </div>
       </header>
@@ -64,15 +52,38 @@
 <script setup>
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { obterUsuarioAtual, possuiAcesso } from '../services/permissoes';
 
 const router = useRouter();
 
-const currentUser = computed(() => {
-  try {
-    return JSON.parse(localStorage.getItem('hovic_user')) || {};
-  } catch {
-    return {};
+const currentUser = computed(obterUsuarioAtual);
+
+const menu = [
+  { path: '/dashboard', tela: 'dashboard', titulo: 'Dashboard Geral', icone: '📊' },
+  { path: '/pecas', tela: 'pecas', titulo: 'Peças da Obra', icone: '📦' },
+  { path: '/orcamentos', tela: 'orcamentos', titulo: 'Orçamentos Técnicos', icone: '📐' },
+  { path: '/prazos', tela: 'prazos', titulo: 'Controle de Prazos & Fábrica', icone: '⚙️' },
+  { path: '/instalacoes', tela: 'instalacoes', titulo: 'Instalações & Campo', icone: '📍' },
+  { path: '/clientes', tela: 'clientes', titulo: 'Clientes', icone: '👥' },
+  { path: '/funcionarios', tela: 'funcionarios', titulo: 'Funcionários', icone: '🪪' },
+  { path: '/relatorios-ocorrencias', tela: 'relatoriosOcorrencias', titulo: 'Relatórios e Ocorrências', icone: '📝' }
+];
+
+const menuPermitido = computed(() =>
+  menu.filter((item) => possuiAcesso(item.tela, currentUser.value))
+);
+
+const perfilExibicao = computed(() => {
+  if (String(currentUser.value.perfil || '').trim().toLowerCase() === 'admin') {
+    return 'Admin';
   }
+  return currentUser.value.cargo || 'Acesso básico';
+});
+
+const resumoCargoEquipe = computed(() => {
+  const cargo = perfilExibicao.value;
+  if (cargo === 'Admin') return 'Acesso total';
+  return currentUser.value.equipe ? `${cargo} · ${currentUser.value.equipe}` : cargo;
 });
 
 const userInitials = computed(() => {
@@ -90,3 +101,12 @@ function handleLogout() {
   router.push('/login');
 }
 </script>
+
+<style scoped>
+.top-user-role {
+  color: #59ced8;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .3px;
+}
+</style>

@@ -179,11 +179,19 @@ async function handleLogin() {
     }
 
     localStorage.setItem('hovic_token', token);
+    const perfil = data.perfil || data.Perfil || '';
+    const cargosConhecidos = ['Montante', 'Administrativo', 'Vendedor'];
+    const cargoRetornado = data.cargo || data.Cargo || '';
+    const cargo = cargoRetornado || (cargosConhecidos.includes(perfil) ? perfil : '');
+
     localStorage.setItem(
       'hovic_user',
       JSON.stringify({
         nome: data.nome || data.Nome || form.usuario,
-        cargo: data.perfil || data.Perfil || 'Funcionário',
+        perfil,
+        cargo,
+        equipe: data.equipe || data.Equipe || '',
+        funcionarioId: data.funcionarioId || data.FuncionarioId || null,
         usuario: data.usuario || data.Usuario || form.usuario
       })
     );

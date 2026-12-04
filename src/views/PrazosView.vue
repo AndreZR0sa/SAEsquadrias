@@ -7,6 +7,7 @@
         <p>Gerencie obras, responsáveis, datas de início e previsões de conclusão.</p>
       </div>
       <div class="header-actions">
+        <button class="btn-export" type="button" @click="gerarDocumento">⇩ Gerar documento</button>
         <button class="btn-export" @click="carregarObras">↻ Sincronizar</button>
         <button class="btn-primary" @click="abrirModal">+ Nova Obra</button>
       </div>
@@ -85,6 +86,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue';
 import api, { mensagemErro } from '../services/api';
+import { abrirDocumento } from '../services/documentos';
 
 const obras = ref([]);
 const clientes = ref([]);
@@ -129,6 +131,40 @@ function statusClass(status) {
   if (status === 'Concluida') return 'done';
   if (status === 'Cancelada') return 'late';
   return status === 'Pendente' ? 'wait' : '';
+}
+function gerarDocumento() {
+  const linhasObras = obrasFiltradas.value.map((obra) => [
+    `#${obra.id}`,
+    obra.nome || '—',
+    obra.descricao || '—',
+    obra.nomeCliente || '—',
+    obra.nomeVendedor || '—',
+    obra.endereco || '—',
+    obra.regiao || '—',
+    formatarData(obra.dataInicio),
+    formatarData(obra.previsaoConclusao),
+    estaAtrasada(obra) ? 'Atrasada' : 'Dentro do prazo',
+    obra.quantidadePecas ?? 0,
+    statusLabel(obra.status)
+  ]);
+
+  abrirDocumento({
+    titulo: 'Controle de Prazos e Fábrica',
+    subtitulo: `Acompanhamento das obras e previsões de conclusão. Filtros aplicados: ${busca.value ? `busca “${busca.value}”` : 'sem busca'} · ${filtroStatus.value ? statusLabel(filtroStatus.value) : 'todos os status'}.`,
+    indicadores: [
+      { rotulo: 'Obras exibidas', valor: obrasFiltradas.value.length },
+      { rotulo: 'Total de obras', valor: obras.value.length },
+      { rotulo: 'Em produção', valor: totalEmProducao.value },
+      { rotulo: 'Fora do prazo', valor: totalAtrasadas.value }
+    ],
+    secoes: [
+      {
+        titulo: 'Obras e prazos',
+        colunas: ['Identificação', 'Obra', 'Descrição', 'Cliente', 'Vendedor', 'Endereço', 'Região', 'Início', 'Previsão de conclusão', 'Prazo', 'Peças', 'Status'],
+        linhas: linhasObras
+      }
+    ]
+  });
 }
 async function carregarObras() {
   loading.value = true;

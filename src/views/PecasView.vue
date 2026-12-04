@@ -2,7 +2,7 @@
   <section class="content">
     <div class="page-header-row">
       <div class="page-heading"><span class="breadcrumb">PEÇAS & PRODUÇÃO</span><h1>Peças das Obras</h1><p>Cadastre peças por obra e acompanhe o status de instalação.</p></div>
-      <div class="header-actions"><button class="btn-export" @click="carregarDados">↻ Atualizar</button><button class="btn-primary" @click="abrirNovo">+ Nova Peça</button></div>
+      <div class="header-actions"><button class="btn-export" type="button" @click="gerarDocumento">⇩ Gerar documento</button><button class="btn-export" @click="carregarDados">↻ Atualizar</button><button class="btn-primary" @click="abrirNovo">+ Nova Peça</button></div>
     </div>
     <div class="kpi-grid">
       <article class="kpi-card"><div class="kpi-icon blue">📦</div><div class="kpi-data"><span class="kpi-label">REGISTROS DE PEÇAS</span><strong class="kpi-value">{{ pecas.length }}</strong><span class="kpi-sub">Itens cadastrados</span></div></article>
@@ -23,6 +23,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue';
 import api, { mensagemErro } from '../services/api';
+import { abrirDocumento } from '../services/documentos';
 const pecas = ref([]); const obras = ref([]); const loading = ref(false); const salvando = ref(false); const modalAberto = ref(false); const erro = ref(''); const busca = ref(''); const filtroStatus = ref(''); const editandoId = ref(null);
 const form = reactive({ descricao: '', quantidade: 1, obraId: 0 });
 const obrasDisponiveis = computed(() => obras.value.filter((obra) => !['Concluida', 'Cancelada'].includes(obra.status)));
@@ -35,6 +36,33 @@ const pecasFiltradas = computed(() => pecas.value.filter((p) => {
 const quantidadePendente = computed(() => pecas.value.filter((p) => p.status === 'Pendente').reduce((s, p) => s + Number(p.quantidade || 0), 0));
 const quantidadeInstalada = computed(() => pecas.value.filter((p) => p.status === 'Instalada').reduce((s, p) => s + Number(p.quantidade || 0), 0));
 function nomeObra(id) { return obras.value.find((obra) => obra.id === id)?.nome || `Obra #${id}`; }
+function gerarDocumento() {
+  const linhasPecas = pecasFiltradas.value.map((peca) => [
+    `#${peca.id}`,
+    peca.descricao || '—',
+    nomeObra(peca.obraId),
+    Number(peca.quantidade || 0),
+    peca.status || '—'
+  ]);
+
+  abrirDocumento({
+    titulo: 'Peças das Obras',
+    subtitulo: `Relação de peças cadastradas e situação de instalação. Filtros aplicados: ${busca.value ? `busca “${busca.value}”` : 'sem busca'} · ${filtroStatus.value || 'todos os status'}.`,
+    indicadores: [
+      { rotulo: 'Registros exibidos', valor: pecasFiltradas.value.length },
+      { rotulo: 'Registros totais', valor: pecas.value.length },
+      { rotulo: 'Unidades pendentes', valor: quantidadePendente.value },
+      { rotulo: 'Unidades instaladas', valor: quantidadeInstalada.value }
+    ],
+    secoes: [
+      {
+        titulo: 'Relação de peças',
+        colunas: ['Identificação', 'Descrição', 'Obra', 'Quantidade', 'Status'],
+        linhas: linhasPecas
+      }
+    ]
+  });
+}
 async function carregarDados() {
   loading.value = true; erro.value = '';
   try { const [pecasRes, obrasRes] = await Promise.all([api.get('/Peca'), api.get('/Obra')]); pecas.value = Array.isArray(pecasRes.data) ? pecasRes.data : []; obras.value = Array.isArray(obrasRes.data) ? obrasRes.data : []; }
