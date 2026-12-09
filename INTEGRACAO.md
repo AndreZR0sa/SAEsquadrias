@@ -49,11 +49,37 @@ O endpoint deixa de criar novas contas Admin assim que a primeira é cadastrada.
 
 ## Criar contas dos cargos operacionais
 
-As contas vinculadas a funcionários continuam sendo criadas em `POST /api/Funcionario/{id}/conta`. O perfil da conta recebe o cargo do cadastro do funcionário (`Montante`, `Administrativo` ou `Vendedor`). Ao editar o cargo do funcionário, o perfil da conta vinculada é sincronizado.
+As contas vinculadas a funcionários podem ser criadas diretamente no cadastro integrado `POST /api/Funcionario`, enviando `criarConta: true`, `usuarioLogin`, `senha` e `confirmarSenha` junto dos dados do funcionário. A API grava funcionário e conta em uma única transação: se a criação da conta falhar, o cadastro do funcionário também é revertido. A senha inicial deve ter pelo menos 8 caracteres.
+
+Também é possível criar uma conta posteriormente em `POST /api/Funcionario/{id}/conta`. Em ambos os fluxos, o perfil recebe o cargo do funcionário (`Montante`, `Administrativo` ou `Vendedor`). Ao editar o cargo do funcionário, o perfil da conta vinculada é sincronizado.
 
 O endpoint genérico `POST /api/Auth/cadastro` cria perfil `Funcionario`, sem vínculo e sem permissões operacionais. Ele não permite que um usuário escolha para si mesmo um cargo ou o perfil Admin.
 
 Se existem contas antigas vinculadas que ainda possuem `Perfil = 'Funcionario'`, confira os dados e, se estiverem corretos, execute o script `scripts/AtualizarPerfilContasVinculadas.sql`. O script só sincroniza essas contas genéricas com o cargo do funcionário já associado.
+
+
+## Cadastro integrado e recursos da interface
+
+Exemplo do corpo para criar funcionário e conta no mesmo pedido (`POST /api/Funcionario`):
+
+```json
+{
+  "nome": "Nome do colaborador",
+  "matricula": "MAT-001",
+  "cargo": "Montante",
+  "equipe": "Produção",
+  "criarConta": true,
+  "usuarioLogin": "colaborador",
+  "senha": "SENHA_FORTE_DE_8+",
+  "confirmarSenha": "SENHA_FORTE_DE_8+"
+}
+```
+
+- **Notificações:** o front-end consulta a API ao abrir a aplicação e a cada 60 segundos. O sino reúne obras com previsão vencida, instalações atrasadas ou agendadas para os próximos dois dias e, para Admin/Administrativo, ocorrências pendentes ou em andamento. É possível marcar avisos individualmente ou todos como lidos. O estado de leitura fica salvo no navegador, por usuário.
+- **Tema claro/escuro:** a escolha fica salva em `localStorage` e permanece após sair e entrar novamente no mesmo navegador.
+- **Manual do usuário:** o botão flutuante `?` abre o manual dentro da aplicação. O manual completo também pode ser baixado em DOCX pelo próprio modal.
+
+As notificações são atualizadas por consulta periódica aos dados existentes; não dependem de WebSocket, push do navegador ou de uma tabela de notificações no banco.
 
 ## Autorização na API
 

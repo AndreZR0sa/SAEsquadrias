@@ -136,17 +136,20 @@
   <!-- Botão de ajuda -->
   <button
     class="help-button"
-    title="Ajuda"
-    @click="infoMessage = 'Suporte Técnico S.A. Esquadrias · Ramal 204'"
+    title="Manual do usuário"
+    aria-label="Abrir manual do usuário"
+    @click="manualAberto = true"
   >
     ?
   </button>
+  <ManualUsuario :aberto="manualAberto" @fechar="manualAberto = false" />
 </template>
 
 <script setup>
 import { reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import api from '../services/api';
+import ManualUsuario from '../components/ManualUsuario.vue';
 
 const router = useRouter();
 
@@ -159,6 +162,7 @@ const showPassword = ref(false);
 const loading = ref(false);
 const errorMessage = ref('');
 const infoMessage = ref('');
+const manualAberto = ref(false);
 
 async function handleLogin() {
   errorMessage.value = '';
