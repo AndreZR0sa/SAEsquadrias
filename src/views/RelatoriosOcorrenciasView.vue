@@ -45,8 +45,8 @@
         <option value="Cancelada">Cancelada</option>
         <option value="Concluido">Conclusão enviada</option>
       </select>
-      <input v-model="periodoInicio" class="filter-select date-filter" type="date" aria-label="Data inicial" />
-      <input v-model="periodoFim" class="filter-select date-filter" type="date" aria-label="Data final" />
+      <input v-model="periodoInicio" class="filter-select date-filter" type="date" :max="periodoFim || undefined" aria-label="Data inicial" />
+      <input v-model="periodoFim" class="filter-select date-filter" type="date" :min="periodoInicio || undefined" aria-label="Data final" />
     </div>
 
     <section class="list-panel records-panel">

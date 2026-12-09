@@ -75,8 +75,8 @@
           <summary>5. Funcionários e contas de acesso</summary>
           <div class="manual-section-content">
             <p>Módulo disponível para Admin e Administrativo. Pesquise por nome ou matrícula e filtre por cargo.</p>
-            <p>Em <b>Novo Funcionário</b>, informe nome completo, matrícula única, cargo e equipe. Marque <b>Criar conta de acesso agora</b> para cadastrar também o usuário e a senha inicial no mesmo formulário. A senha deve ter pelo menos 8 caracteres e o perfil será associado ao cargo selecionado.</p>
-            <p>Na coluna Ações, use <b>Criar conta</b> para vincular um login posteriormente ou <b>Trocar senha</b> para redefinir o acesso. Ao inativar um funcionário, a conta vinculada também é bloqueada.</p>
+            <p>Em <b>Novo Funcionário</b>, informe nome completo, matrícula única, cargo e equipe. O cadastro do funcionário não cria login: a conta de acesso é uma etapa separada. A senha deve ter pelo menos 8 caracteres e o perfil será associado ao cargo selecionado.</p>
+            <p>Na coluna Ações, use <b>Criar conta</b> para vincular um login ao funcionário já cadastrado ou <b>Trocar senha</b> para redefinir o acesso. Ao inativar um funcionário, a conta vinculada também é bloqueada.</p>
           </div>
         </details>
 
@@ -85,7 +85,7 @@
           <div class="manual-section-content">
             <p>Permite controlar propostas comerciais, realizar a conferência técnica e respeitar o limite de desconto.</p>
             <ul>
-              <li>Crie ou edite um orçamento informando número, projeto, cliente, obra, valor total e desconto.</li>
+              <li>O orçamento técnico é obrigatório antes de criar ou concluir uma instalação da obra. Crie ou edite um orçamento informando número, projeto, cliente, obra, valor total e desconto.</li>
               <li>O checklist técnico exige cinco conferências: Medidas, Materiais, Projeto, Valores e Prazos.</li>
               <li>O botão Aprovar só é liberado quando o checklist atingir 5/5.</li>
               <li>O desconto não pode ultrapassar o teto configurado pelo perfil Administrativo ou Admin.</li>
@@ -97,15 +97,15 @@
         <details>
           <summary>7. Controle de Prazos e Fábrica (Obras)</summary>
           <div class="manual-section-content">
-            <p>Para cadastrar uma obra, informe nome, endereço, região, data de início, previsão de conclusão, cliente ativo e vendedor ativo. A previsão deve ser igual ou posterior à data de início.</p>
-            <p>O status pode ser Pendente, Em produção, Concluída ou Cancelada. Obras concluídas ou canceladas ficam bloqueadas para novas alterações.</p>
+            <p>Para cadastrar uma obra, informe nome, endereço, região, data de início, previsão de conclusão, cliente ativo e vendedor ativo. Não é possível usar datas passadas e a previsão deve ser igual ou posterior à data de início. Use <b>Ver peças</b> para consultar as peças da obra.</p>
+            <p>O status pode ser Pendente, Em produção, Concluída ou Cancelada. Ao marcar uma obra como concluída ou cancelada, o sistema pede confirmação; depois disso ela fica bloqueada para novas alterações.</p>
           </div>
         </details>
 
         <details>
           <summary>8. Peças das Obras</summary>
           <div class="manual-section-content">
-            <p>Cadastre cada peça informando descrição, quantidade e a obra ativa vinculada. Use Editar para ajustar descrição ou quantidade.</p>
+            <p>Cadastre cada peça informando nome, largura e altura (cm), tipo de material (e a cor, quando for vidro), quantidade e a obra ativa vinculada. Use Editar para ajustar essas informações.</p>
             <p>Atualize o andamento com <b>Marcar instalada</b> ou <b>Marcar pendente</b>. Os indicadores apresentam registros e quantidades pendentes/instaladas.</p>
           </div>
         </details>
@@ -113,8 +113,8 @@
         <details>
           <summary>9. Instalações e Campo</summary>
           <div class="manual-section-content">
-            <p>Cadastre equipes com nome e funcionários ativos. Para agendar, selecione obra ativa, equipe ativa, data, horários de início e término e observações.</p>
-            <p>O sistema impede conflitos de horário para a mesma equipe. Durante a execução, use <b>Iniciar</b>, <b>Concluir</b> ou <b>Cancelar</b>.</p>
+            <p>Cadastre equipes de campo com nome e pelo menos 2 funcionários ativos com cargo Montante (há filtro por nome/matrícula e área). Para agendar, a obra precisa ter orçamento técnico; selecione obra, equipe ativa, data (hoje ou futura), horários e observações. Use <b>Ver peças</b> para consultar as peças da obra.</p>
+            <p>O sistema impede conflitos de horário para a mesma equipe. Durante a execução, use <b>Iniciar</b>, <b>Concluir</b> ou <b>Cancelar</b>; concluir e cancelar pedem confirmação, e concluir exige orçamento técnico da obra.</p>
           </div>
         </details>
 

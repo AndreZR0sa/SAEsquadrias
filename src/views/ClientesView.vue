@@ -1,5 +1,6 @@
 <template>
   <section class="content">
+    <FluxoProcesso atual="clientes" />
     <div class="page-header-row">
       <div class="page-heading">
         <span class="breadcrumb">CLIENTES</span>
@@ -117,6 +118,7 @@
 </template>
 
 <script setup>
+import FluxoProcesso from '../components/FluxoProcesso.vue';
 import { ref, reactive, computed, onMounted } from 'vue';
 import api, { mensagemErro } from '../services/api';
 

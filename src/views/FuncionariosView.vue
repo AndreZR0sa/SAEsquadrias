@@ -1,10 +1,11 @@
 <template>
   <section class="content">
+    <FluxoProcesso atual="funcionarios" dica="Comece cadastrando os funcionários (vendedor, administrativo e montante). A conta de login é criada depois, separadamente, na coluna Ações." />
     <div class="page-header-row">
       <div class="page-heading">
         <span class="breadcrumb">FUNCIONÁRIOS</span>
         <h1>Equipe & Colaboradores</h1>
-        <p>Cadastre funcionários, crie suas contas de acesso e gerencie as senhas.</p>
+        <p>Cadastre funcionários e, em uma etapa separada, crie suas contas de acesso e gerencie as senhas.</p>
       </div>
       <div class="header-actions">
         <button class="btn-export" @click="carregarFuncionarios">↻ Atualizar</button>
@@ -87,13 +88,13 @@
       </div>
     </section>
 
-    <!-- Cadastro de funcionário e conta no mesmo formulário -->
+    <!-- Cadastro do funcionário (sem conta de login) -->
     <div v-if="modalAberto" class="modal-backdrop" @click.self="fecharCadastro">
       <div class="modal-card employee-modal">
         <div class="modal-header">
           <div>
             <h3>Cadastrar Funcionário</h3>
-            <p class="modal-subtitle">Os dados do funcionário e a conta serão salvos juntos.</p>
+            <p class="modal-subtitle">Somente os dados do funcionário. A conta de login é criada depois, em “Criar conta”.</p>
           </div>
           <button class="modal-close" type="button" @click="fecharCadastro">✕</button>
         </div>
@@ -120,27 +121,6 @@
             </select>
           </div>
 
-          <label class="checkbox-field account-checkbox">
-            <input v-model="novoFunc.criarConta" type="checkbox" />
-            <span><b>Criar conta de acesso agora</b><small>O funcionário poderá entrar no sistema após o cadastro.</small></span>
-          </label>
-
-          <template v-if="novoFunc.criarConta">
-            <div class="form-field">
-              <label>Usuário de acesso</label>
-              <input v-model.trim="novoFunc.usuarioLogin" type="text" autocomplete="username" required />
-            </div>
-            <div class="form-field">
-              <label>Senha inicial</label>
-              <input v-model="novoFunc.senha" type="password" autocomplete="new-password" minlength="8" required />
-            </div>
-            <div class="form-field">
-              <label>Confirmar senha</label>
-              <input v-model="novoFunc.confirmarSenha" type="password" autocomplete="new-password" minlength="8" required />
-            </div>
-            <p class="form-hint">A senha precisa ter pelo menos 8 caracteres. Ela será armazenada com hash na API.</p>
-          </template>
-
           <div class="modal-actions">
             <button type="button" class="btn-export" @click="fecharCadastro">Cancelar</button>
             <button type="submit" class="btn-primary" :disabled="salvando">
@@ -151,7 +131,7 @@
       </div>
     </div>
 
-    <!-- Criar conta depois ou redefinir a senha -->
+    <!-- Criar a conta de login (etapa separada) ou redefinir a senha -->
     <div v-if="contaModalAberto" class="modal-backdrop" @click.self="fecharModalConta">
       <div class="modal-card employee-modal">
         <div class="modal-header">
@@ -198,6 +178,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue';
 import api, { mensagemErro } from '../services/api';
+import FluxoProcesso from '../components/FluxoProcesso.vue';
 
 const cargos = ['Montante', 'Administrativo', 'Vendedor'];
 const equipes = ['Campo', 'Produção', 'Escritório', 'Gestão', 'Comercial'];
@@ -218,10 +199,6 @@ const estadoNovoFuncionario = () => ({
   matricula: '',
   cargo: 'Montante',
   equipe: 'Produção',
-  criarConta: true,
-  usuarioLogin: '',
-  senha: '',
-  confirmarSenha: ''
 });
 
 const novoFunc = reactive(estadoNovoFuncionario());
@@ -261,11 +238,6 @@ function fecharCadastro() {
 }
 
 async function salvarFuncionario() {
-  if (novoFunc.criarConta && novoFunc.senha !== novoFunc.confirmarSenha) {
-    alert('A confirmação da senha não confere.');
-    return;
-  }
-
   salvando.value = true;
   try {
     await api.post('/Funcionario', {
@@ -273,17 +245,18 @@ async function salvarFuncionario() {
       matricula: novoFunc.matricula,
       cargo: novoFunc.cargo,
       equipe: novoFunc.equipe,
-      criarConta: novoFunc.criarConta,
-      usuarioLogin: novoFunc.criarConta ? novoFunc.usuarioLogin : null,
-      senha: novoFunc.criarConta ? novoFunc.senha : null,
-      confirmarSenha: novoFunc.criarConta ? novoFunc.confirmarSenha : null
+      // A conta de login nunca é criada junto com o funcionário.
+      criarConta: false,
+      usuarioLogin: null,
+      senha: null,
+      confirmarSenha: null
     });
 
     modalAberto.value = false;
     Object.assign(novoFunc, estadoNovoFuncionario());
     await carregarFuncionarios();
   } catch (error) {
-    alert(mensagemErro(error, 'Erro ao cadastrar funcionário e conta de acesso.'));
+    alert(mensagemErro(error, 'Erro ao cadastrar funcionário.'));
   } finally {
     salvando.value = false;
   }

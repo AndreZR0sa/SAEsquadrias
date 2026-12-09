@@ -79,9 +79,15 @@ function aplicarTema() {
   localStorage.setItem('hovic_theme', tema.value);
 }
 
+let temporizadorTema;
 function alternarTema() {
+  // A classe habilita a transição apenas durante a troca, sem afetar o uso normal.
+  const raiz = document.documentElement;
+  raiz.classList.add('theme-transition');
   tema.value = tema.value === 'dark' ? 'light' : 'dark';
   aplicarTema();
+  clearTimeout(temporizadorTema);
+  temporizadorTema = setTimeout(() => raiz.classList.remove('theme-transition'), 500);
 }
 
 onMounted(aplicarTema);

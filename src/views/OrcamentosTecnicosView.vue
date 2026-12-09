@@ -1,5 +1,6 @@
 <template>
   <section class="content budgets-page">
+    <FluxoProcesso atual="orcamentos" />
     <div class="page-header-row">
       <div class="page-heading">
         <span class="breadcrumb">COMERCIAL E ENGENHARIA</span>
@@ -113,6 +114,7 @@
 </template>
 
 <script setup>
+import FluxoProcesso from '../components/FluxoProcesso.vue';
 import { computed, onMounted, reactive, ref } from 'vue';
 import api, { mensagemErro } from '../services/api';
 import { ehAdmin, obterUsuarioAtual } from '../services/permissoes';

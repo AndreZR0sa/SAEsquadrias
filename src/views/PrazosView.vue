@@ -1,5 +1,6 @@
 <template>
   <section class="content">
+    <FluxoProcesso atual="obras" dica="A obra nasce de um cliente/construtora e de um vendedor. Depois dela, crie o orçamento técnico (obrigatório antes de qualquer instalação)." />
     <div class="page-header-row">
       <div class="page-heading">
         <span class="breadcrumb">OBRAS & PRODUÇÃO</span>
@@ -44,10 +45,10 @@
               <td>{{ obra.regiao }}</td>
               <td>{{ formatarData(obra.dataInicio) }}</td>
               <td><span :class="estaAtrasada(obra) ? 'late-text' : ''">{{ formatarData(obra.previsaoConclusao) }}</span></td>
-              <td>{{ obra.quantidadePecas }}</td>
+              <td><button class="btn-export" type="button" @click="abrirPecas(obra)">{{ obra.quantidadePecas ?? 0 }} · Ver peças</button></td>
               <td><em :class="statusClass(obra.status)">{{ statusLabel(obra.status) }}</em></td>
               <td>
-                <select v-if="!['Concluida', 'Cancelada'].includes(obra.status)" class="table-action-select" :value="obra.status" @change="alterarStatus(obra, $event.target.value)">
+                <select v-if="!['Concluida', 'Cancelada'].includes(obra.status)" class="table-action-select" :value="obra.status" @change="solicitarStatus(obra, $event)">
                   <option value="Pendente">Pendente</option>
                   <option value="EmProducao">Em produção</option>
                   <option value="Concluida">Concluída</option>
@@ -70,16 +71,37 @@
           <div class="form-field"><label>Descrição</label><input v-model.trim="novaObra.descricao" type="text" /></div>
           <div class="form-field"><label>Endereço</label><input v-model.trim="novaObra.endereco" type="text" required /></div>
           <div class="form-field"><label>Região</label><input v-model.trim="novaObra.regiao" type="text" required /></div>
-          <div class="form-field"><label>Data de início</label><input v-model="novaObra.dataInicio" type="date" required /></div>
-          <div class="form-field"><label>Previsão de conclusão</label><input v-model="novaObra.previsaoConclusao" type="date" :min="novaObra.dataInicio" required /></div>
+          <div class="form-field"><label>Data de início</label><input v-model="novaObra.dataInicio" type="date" :min="hoje" :max="dataLimite" required /></div>
+          <div class="form-field"><label>Previsão de conclusão</label><input v-model="novaObra.previsaoConclusao" type="date" :min="novaObra.dataInicio || hoje" :max="dataLimite" required /></div>
           <div class="form-field"><label>Cliente</label><select v-model.number="novaObra.clienteId" required><option :value="0" disabled>Selecione...</option><option v-for="cliente in clientesAtivos" :key="cliente.id" :value="cliente.id">{{ cliente.nome }}</option></select></div>
           <div class="form-field"><label>Vendedor</label><select v-model.number="novaObra.vendedorId" required><option :value="0" disabled>Selecione...</option><option v-for="vendedor in vendedores" :key="vendedor.id" :value="vendedor.id">{{ vendedor.nome }} · {{ vendedor.matricula }}</option></select></div>
           <p v-if="clientesAtivos.length === 0" class="form-hint">Cadastre um cliente ativo antes de criar uma obra.</p>
           <p v-if="vendedores.length === 0" class="form-hint">É necessário ter um funcionário ativo com cargo Vendedor.</p>
+          <p v-if="erroForm" class="form-error">{{ erroForm }}</p>
           <div class="modal-actions"><button type="button" class="btn-export" @click="modalAberto = false">Cancelar</button><button type="submit" class="btn-primary" :disabled="salvando || !clientesAtivos.length || !vendedores.length">{{ salvando ? 'Salvando...' : 'Criar Obra' }}</button></div>
         </form>
       </div>
     </div>
+
+    <div v-if="obraPecas" class="modal-backdrop" @click.self="obraPecas = null">
+      <div class="modal-card detail-modal">
+        <div class="modal-header"><div><h3>Peças da obra</h3></div><button class="modal-close" type="button" @click="obraPecas = null">✕</button></div>
+        <div class="detail-meta"><span><b>Obra:</b> {{ obraPecas.nome }}</span><span><b>Cliente:</b> {{ obraPecas.nomeCliente }}</span><span><b>Região:</b> {{ obraPecas.regiao }}</span><span><b>Previsão:</b> {{ formatarData(obraPecas.previsaoConclusao) }}</span></div>
+        <PecasResumo :pecas="pecasDaObra" :carregando="carregandoPecas" />
+        <div class="modal-actions"><button type="button" class="btn-export" @click="obraPecas = null">Fechar</button></div>
+      </div>
+    </div>
+
+    <ConfirmDialog
+      :aberto="!!confirmacao"
+      :titulo="confirmacao ? (confirmacao.status === 'Concluida' ? 'Concluir obra?' : 'Cancelar obra?') : ''"
+      :mensagem="confirmacao ? mensagemConfirmacao : ''"
+      :confirmar-texto="confirmacao?.status === 'Concluida' ? 'Sim, concluir' : 'Sim, cancelar obra'"
+      cancelar-texto="Voltar"
+      perigo
+      @confirmar="confirmarStatus"
+      @cancelar="cancelarStatus"
+    />
   </section>
 </template>
 
@@ -87,6 +109,11 @@
 import { ref, reactive, computed, onMounted } from 'vue';
 import api, { mensagemErro } from '../services/api';
 import { abrirDocumento } from '../services/documentos';
+import { hojeISO, dataMaximaISO, validarDataNaoPassada } from '../services/datas';
+import { mesclarPeca } from '../services/pecasExtras';
+import FluxoProcesso from '../components/FluxoProcesso.vue';
+import ConfirmDialog from '../components/ConfirmDialog.vue';
+import PecasResumo from '../components/PecasResumo.vue';
 
 const obras = ref([]);
 const clientes = ref([]);
@@ -97,6 +124,20 @@ const modalAberto = ref(false);
 const busca = ref('');
 const filtroStatus = ref('');
 const erro = ref('');
+const erroForm = ref('');
+const hoje = hojeISO();
+const dataLimite = dataMaximaISO();
+const obraPecas = ref(null);
+const pecasDaObra = ref([]);
+const carregandoPecas = ref(false);
+const confirmacao = ref(null);
+const mensagemConfirmacao = computed(() => {
+  if (!confirmacao.value) return '';
+  const { obra, status } = confirmacao.value;
+  return status === 'Concluida'
+    ? `Marcar a obra “${obra.nome}” como concluída? Depois disso ela ficará bloqueada para novas alterações.`
+    : `Cancelar a obra “${obra.nome}”? Depois disso ela ficará bloqueada para novas alterações e esta ação não pode ser desfeita.`;
+});
 const novaObra = reactive({ nome: '', descricao: '', endereco: '', regiao: '', dataInicio: '', previsaoConclusao: '', clienteId: 0, vendedorId: 0 });
 const clientesAtivos = computed(() => clientes.value.filter((c) => c.status === 'Ativo'));
 const vendedores = computed(() => funcionarios.value.filter((f) => f.cargo === 'Vendedor' && f.status === 'Ativo'));
@@ -179,6 +220,7 @@ async function carregarObras() {
   }
 }
 async function abrirModal() {
+  erroForm.value = '';
   try {
     const [clientesRes, funcionariosRes] = await Promise.all([
       api.get('/Cliente'),
@@ -194,6 +236,9 @@ async function abrirModal() {
   }
 }
 async function salvarObra() {
+  erroForm.value = validarDataNaoPassada(novaObra.dataInicio, 'A data de início')
+    || validarDataNaoPassada(novaObra.previsaoConclusao, 'A previsão de conclusão', novaObra.dataInicio);
+  if (erroForm.value) return;
   salvando.value = true;
   try {
     await api.post('/Obra', {
@@ -210,6 +255,37 @@ async function salvarObra() {
   } finally {
     salvando.value = false;
   }
+}
+async function abrirPecas(obra) {
+  obraPecas.value = obra;
+  pecasDaObra.value = [];
+  carregandoPecas.value = true;
+  try {
+    const { data } = await api.get('/Peca');
+    pecasDaObra.value = (Array.isArray(data) ? data : []).filter((p) => p.obraId === obra.id).map(mesclarPeca);
+  } catch (error) {
+    alert(mensagemErro(error, 'Não foi possível carregar as peças da obra.'));
+  } finally {
+    carregandoPecas.value = false;
+  }
+}
+// Concluir/cancelar exige confirmação; os demais status são aplicados direto.
+function solicitarStatus(obra, evento) {
+  const status = evento.target.value;
+  if (['Concluida', 'Cancelada'].includes(status)) {
+    confirmacao.value = { obra, status, elemento: evento.target };
+    return;
+  }
+  alterarStatus(obra, status);
+}
+function cancelarStatus() {
+  if (confirmacao.value) confirmacao.value.elemento.value = confirmacao.value.obra.status;
+  confirmacao.value = null;
+}
+async function confirmarStatus() {
+  const { obra, status } = confirmacao.value;
+  confirmacao.value = null;
+  await alterarStatus(obra, status);
 }
 async function alterarStatus(obra, status) {
   try {

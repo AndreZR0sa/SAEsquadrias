@@ -7,3 +7,39 @@
 .row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .table-action-select { max-width: 140px; padding: 7px 9px; border-radius: 8px; }
 .late-text { color: #dc6b43; }
+
+/* Transição suave na troca de tema claro/escuro.
+   A classe é adicionada pelo AppLayout apenas durante a troca. */
+body { transition: background-color .35s ease, color .35s ease; }
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: background-color .35s ease, color .35s ease, border-color .35s ease,
+    fill .35s ease, stroke .35s ease, box-shadow .35s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body,
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after { transition: none !important; }
+}
+
+/* Campos e avisos usados nos formulários de peças, equipes e datas */
+.form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.form-error { grid-column: 1 / -1; color: #f87171; font-size: 13px; line-height: 1.5; }
+.field-hint { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
+.team-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.team-filters .search-box { flex: 1 1 180px; }
+.team-counter { font-size: 12px; color: var(--muted); }
+.team-counter.ok { color: #10b981; }
+.team-counter.warn { color: #f59e0b; }
+.employee-check-list small { color: var(--muted); }
+.detail-modal { max-width: 860px; max-height: 92vh; overflow-y: auto; }
+.detail-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 14px; color: var(--muted); font-size: 12px; }
+.detail-meta b { color: var(--text); }
+.detail-section-title { margin: 14px 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--cyan); }
+.warn-box { grid-column: 1 / -1; padding: 10px 12px; border: 1px solid rgba(245, 158, 11, .4); border-radius: 8px; background: rgba(245, 158, 11, .08); color: #f59e0b; font-size: 13px; line-height: 1.5; }
+.warn-box a { color: inherit; font-weight: 700; }
+@media (max-width: 680px) { .form-grid-2 { grid-template-columns: 1fr; } }
