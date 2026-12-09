@@ -4,7 +4,7 @@
 // até que a API passe a devolvê-los.
 const CHAVE = 'hovic_pecas_extras';
 
-export const MATERIAIS = ['Alumínio', 'Vidro', 'PVC', 'Aço', 'Madeira', 'Outro'];
+export const MATERIAIS = ['Alumínio', 'Vidro', 'Outro'];
 export const CORES_VIDRO = ['Incolor', 'Fumê', 'Verde', 'Bronze', 'Azul', 'Espelhado', 'Laminado', 'Temperado'];
 
 function ler() {
