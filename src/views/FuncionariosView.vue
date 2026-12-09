@@ -114,12 +114,6 @@
               <option v-for="cargo in cargos" :key="cargo" :value="cargo">{{ cargo }}</option>
             </select>
           </div>
-          <div class="form-field">
-            <label>Equipe</label>
-            <select v-model="novoFunc.equipe" required>
-              <option v-for="equipe in equipes" :key="equipe" :value="equipe">{{ equipe }}</option>
-            </select>
-          </div>
 
           <div class="modal-actions">
             <button type="button" class="btn-export" @click="fecharCadastro">Cancelar</button>
